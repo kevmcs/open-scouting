@@ -83,6 +83,7 @@ document.addEventListener("alpine:init", () => {
 			for (const field of all_selects) {
 				let value;
 				if (field.value) {
+					let pretty_value = "";
 					if (
 						field.getAttribute("scouting_type") === "choice" ||
 						field.getAttribute("scouting_type") === "multiple_choice"
@@ -100,7 +101,6 @@ document.addEventListener("alpine:init", () => {
 						game_piece: field.getAttribute("scouting_game_piece"),
 					};
 
-					console.log(pretty_value);
 
 					data.push(data_field);
 				}

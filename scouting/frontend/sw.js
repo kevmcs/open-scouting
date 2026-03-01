@@ -2,20 +2,26 @@ let service_worker_cache_first = true;
 let offline_manual = false;
 
 const addResourcesToCache = async (resources) => {
-	const cache = await caches.open("v1");
+	const cache = await caches.open("v3");
 	await cache.addAll(resources);
 	console.log("Cached many resources");
 };
 
 const putInCache = async (request, response) => {
 	if (request.url.includes("/admin/")) return;
+	if (request.method !== "GET") return;
 
-	const cache = await caches.open("v1");
+	const cache = await caches.open("v3");
 	await cache.put(request, response);
 	console.log("Cached: ", request.url);
 };
 
 const cacheFirst = async ({ request, preloadResponsePromise }) => {
+	// Non-GET requests (e.g. POST /submit) must never be served from cache
+	if (request.method !== "GET") {
+		return fetch(request);
+	}
+
 	// First try to get the resource from the cache
 	const responseFromCache = await caches.match(request);
 	if (responseFromCache) {
@@ -51,6 +57,11 @@ const cacheFirst = async ({ request, preloadResponsePromise }) => {
 };
 
 const networkFirst = async ({ request, preloadResponsePromise }) => {
+	// Non-GET requests must always go to the network
+	if (request.method !== "GET") {
+		return fetch(request);
+	}
+
 	// First try to get the resource from the network
 	try {
 		const responseFromNetwork = await fetch(request);
@@ -119,7 +130,14 @@ const enableNavigationPreload = async () => {
 };
 
 self.addEventListener("activate", (event) => {
-	event.waitUntil(enableNavigationPreload());
+	event.waitUntil(
+		Promise.all([
+			enableNavigationPreload(),
+			caches.keys().then((keys) =>
+				Promise.all(keys.filter((k) => k !== "v3").map((k) => caches.delete(k)))
+			),
+		])
+	);
 });
 
 self.addEventListener("install", (event) => {
@@ -180,3 +198,4 @@ addEventListener("message", (event) => {
 		console.log("Unknown service worker message");
 	}
 });
+

@@ -75,7 +75,7 @@ document.addEventListener("alpine:init", () => {
 				{
 					method: "GET",
 					headers: {
-						"X-TBA-Auth-Key": "{{ TBA_API_KEY }}",
+						"X-TBA-Auth-Key": TBA_API_KEY,
 					},
 				},
 			);
@@ -89,7 +89,7 @@ document.addEventListener("alpine:init", () => {
 						{
 							method: "GET",
 							headers: {
-								"X-TBA-Auth-Key": "{{ TBA_API_KEY }}",
+								"X-TBA-Auth-Key": TBA_API_KEY,
 							},
 						},
 					);
